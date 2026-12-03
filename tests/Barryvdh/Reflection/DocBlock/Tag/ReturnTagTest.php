@@ -126,6 +126,20 @@ class ReturnTagTest extends TestCase
                 'MyArray[\'key\']',
                 array('MyArray[\'key\']'),
                 'Type of Bobs'
+            ),
+            array(
+                'return',
+                'array{name: string, age: int}|null Shape of Bobs',
+                'array{name: string, age: int}|null',
+                array('array{name: string, age: int}', 'null'),
+                'Shape of Bobs'
+            ),
+            array(
+                'return',
+                'list<array{name: string}> Shapes of Bobs',
+                'list<array{name: string}>',
+                array('list<array{name: string}>'),
+                'Shapes of Bobs'
             )
         );
     }

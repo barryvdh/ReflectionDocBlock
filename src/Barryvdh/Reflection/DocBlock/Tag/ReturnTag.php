@@ -49,7 +49,7 @@ class ReturnTag extends Tag
     {
         parent::setContent($content);
 
-        $parts = preg_split('/(?<!,)\s+/Su', $this->description, 2);
+        $parts = $this->splitTypeFromDescription($this->description);
 
         // any output is considered a type
         $this->type = $parts[0];
@@ -59,6 +59,38 @@ class ReturnTag extends Tag
 
         $this->content = $content;
         return $this;
+    }
+
+    /**
+     * Splits the type from the description on the first whitespace that is
+     * neither inside generics, array shapes or callables, nor after a comma.
+     *
+     * @param string $description
+     *
+     * @return string[]
+     */
+    protected function splitTypeFromDescription($description)
+    {
+        $depth = 0;
+
+        for ($pos = 0; $pos < strlen($description); $pos++) {
+            $char = $description[$pos];
+
+            if (in_array($char, ['<', '(', '[', '{'], true)) {
+                $depth++;
+            } elseif (in_array($char, ['>', ')', ']', '}'], true) && $depth > 0) {
+                $depth--;
+            }
+
+            if ($depth === 0
+                && preg_match('/\s/u', $char)
+                && ($pos === 0 || $description[$pos - 1] !== ',')
+            ) {
+                return [substr($description, 0, $pos), ltrim(substr($description, $pos))];
+            }
+        }
+
+        return [$description];
     }
 
     /**
